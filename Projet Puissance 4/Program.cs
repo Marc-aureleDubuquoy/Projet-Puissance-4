@@ -73,5 +73,16 @@
                 return 1;
             }
         }
+        static bool IsFull(int[,] tab, int colonne)
+        {
+            for (int i = 0; i < tab.GetLength(0); i++)
+            {
+                if (tab[i, colonne] == 0)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
     }
 }
