@@ -6,6 +6,34 @@
         {
             int[,] gameTab = new int[6, 7];
             NewGame(gameTab);
+            int player = 1;
+
+            while (true)
+            {
+                Console.Write($"Joueur {player}, choisissez une colonne (1-{gameTab.GetLength(1)}) : ");
+                string? input = Console.ReadLine();
+                if (input == null)
+                {
+                    break;
+                }
+
+                if (!int.TryParse(input, out int colonne) || colonne < 1 || colonne > gameTab.GetLength(1))
+                {
+                    Console.WriteLine("Veuillez choisir un numéro de colonne valide.");
+                    continue;
+                }
+
+                colonne--;
+                if (IsFull(gameTab, colonne))
+                {
+                    Console.WriteLine("Cette colonne est pleine. Choisissez-en une autre.");
+                    continue;
+                }
+
+                PlayColumn(gameTab, colonne, player);
+                DisplayGame(gameTab);
+                player = NextPlayer(player);
+            }
         }
 
         static void DisplayGame(int[,] tab)
@@ -83,6 +111,17 @@
                 }
             }
             return true;
+        }
+        static void PlayColumn(int[,] tab, int colonne, int player)
+        {
+            for (int i = tab.GetLength(0) - 1; i >= 0; i--)
+            {
+                if (tab[i, colonne] == 0)
+                {
+                    tab[i, colonne] = player;
+                    break;
+                }
+            }
         }
     }
 }
