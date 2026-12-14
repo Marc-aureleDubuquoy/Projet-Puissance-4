@@ -20,6 +20,11 @@
                 Console.WriteLine("|");
             }
             DisplaySeparator(tab.GetLength(1));
+            for (int j = 0; j < tab.GetLength(1); j++)
+            {
+                Console.Write("| " + (j + 1) + " ");
+            }
+            Console.WriteLine("|");
         }
 
         static void DisplaySeparator(int columnCount)
