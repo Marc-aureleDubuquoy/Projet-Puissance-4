@@ -204,5 +204,10 @@
             }
             return false;
         }
+        static bool Win(int[,] gameTab)
+        {
+            return VerticalAlign(gameTab) || HorizontalAlign(gameTab) ||
+                   DiagonaleDroiteAlign(gameTab) || DiagonaleGaucheAlign(gameTab);
+        }
     }
 }
