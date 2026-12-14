@@ -4,42 +4,93 @@
     {
         static void Main(string[] args)
         {
-            int[,] gameTab = new int[6, 7];
-            NewGame(gameTab);
-            int player = 1;
+            const int rowCount = 6;
+            const int columnCount = 7;
+            int[,] gameTab = new int[rowCount, columnCount];
+            int player1Wins = 0;
+            int player2Wins = 0;
+            bool playAgain;
 
-            while (true)
+            do
             {
-                Console.Write($"Joueur {player}, choisissez une colonne (1-{gameTab.GetLength(1)}) : ");
-                string? input = Console.ReadLine();
-                if (input == null)
+                NewGame(gameTab);
+                int player = 1;
+                bool roundFinished = false;
+
+                while (!roundFinished)
                 {
-                    break;
+                    Console.Write($"Joueur {player}, choisissez une colonne (1-{gameTab.GetLength(1)}) : ");
+                    string? input = Console.ReadLine();
+                    if (input == null)
+                    {
+                        return;
+                    }
+
+                    if (!int.TryParse(input, out int colonne) || colonne < 1 || colonne > gameTab.GetLength(1))
+                    {
+                        Console.WriteLine("Veuillez choisir un numéro de colonne valide.");
+                        continue;
+                    }
+
+                    colonne--;
+                    if (IsFull(gameTab, colonne))
+                    {
+                        Console.WriteLine("Cette colonne est pleine. Choisissez-en une autre.");
+                        continue;
+                    }
+
+                    PlayColumn(gameTab, colonne, player);
+                    DisplayGame(gameTab);
+                    if (Win(gameTab))
+                    {
+                        Console.WriteLine($"Le joueur {player} a gagné !");
+                        if (player == 1)
+                        {
+                            player1Wins++;
+                        }
+                        else
+                        {
+                            player2Wins++;
+                        }
+                        roundFinished = true;
+                    }
+                    else if (IsGridFull(gameTab))
+                    {
+                        Console.WriteLine("Match nul : la grille est pleine.");
+                        roundFinished = true;
+                    }
+                    else
+                    {
+                        player = NextPlayer(player);
+                    }
                 }
 
-                if (!int.TryParse(input, out int colonne) || colonne < 1 || colonne > gameTab.GetLength(1))
+                Console.WriteLine($"Score : Joueur 1 = {player1Wins} | Joueur 2 = {player2Wins}");
+                while (true)
                 {
-                    Console.WriteLine("Veuillez choisir un numéro de colonne valide.");
-                    continue;
-                }
+                    Console.Write("Voulez-vous faire une revanche ? (o/n) : ");
+                    string? answer = Console.ReadLine();
+                    if (answer == null)
+                    {
+                        return;
+                    }
 
-                colonne--;
-                if (IsFull(gameTab, colonne))
-                {
-                    Console.WriteLine("Cette colonne est pleine. Choisissez-en une autre.");
-                    continue;
+                    answer = answer.Trim();
+                    if (answer.Equals("o", StringComparison.OrdinalIgnoreCase) ||
+                        answer.Equals("oui", StringComparison.OrdinalIgnoreCase))
+                    {
+                        playAgain = true;
+                        break;
+                    }
+                    if (answer.Equals("n", StringComparison.OrdinalIgnoreCase) ||
+                        answer.Equals("non", StringComparison.OrdinalIgnoreCase))
+                    {
+                        playAgain = false;
+                        break;
+                    }
+                    Console.WriteLine("Répondez par o (oui) ou n (non).");
                 }
-
-                PlayColumn(gameTab, colonne, player);
-                DisplayGame(gameTab);
-                if (VerticalAlign(gameTab) || HorizontalAlign(gameTab) ||
-                    DiagonaleDroiteAlign(gameTab) || DiagonaleGaucheAlign(gameTab))
-                {
-                    Console.WriteLine($"Le joueur {player} a gagné !");
-                    break;
-                }
-                player = NextPlayer(player);
-            }
+            } while (playAgain);
         }
 
         static void DisplayGame(int[,] tab)
@@ -49,7 +100,19 @@
                 DisplaySeparator(tab.GetLength(1));
                 for (int j = 0; j < tab.GetLength(1); j++)
                 {
-                    Console.Write("| " + PlayerToChar(tab[i, j]) + " ");
+                    int player = tab[i, j];
+                    Console.Write("| ");
+                    if (player == 1)
+                    {
+                        Console.ForegroundColor = ConsoleColor.Red;
+                    }
+                    else if (player == 2)
+                    {
+                        Console.ForegroundColor = ConsoleColor.Yellow;
+                    }
+                    Console.Write(PlayerToChar(player));
+                    Console.ResetColor();
+                    Console.Write(" ");
                 }
                 Console.WriteLine("|");
             }
@@ -118,6 +181,19 @@
             }
             return true;
         }
+
+        static bool IsGridFull(int[,] tab)
+        {
+            for (int column = 0; column < tab.GetLength(1); column++)
+            {
+                if (!IsFull(tab, column))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
         static void PlayColumn(int[,] tab, int colonne, int player)
         {
             for (int i = tab.GetLength(0) - 1; i >= 0; i--)
